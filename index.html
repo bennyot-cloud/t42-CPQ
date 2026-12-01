@@ -21,7 +21,7 @@
         .doc-meta strong { color: #0f172a; font-weight: 600; text-align: right; }
         .doc-meta input { border: 1px solid transparent; background: transparent; font-family: inherit; font-size: 11px; color: #0f172a; padding: 2px; width: 100%; box-sizing: border-box; }
         .doc-meta input:hover, .doc-meta input:focus { border-color: #cbd5e1; background: #f8fafc; border-radius: 4px; }
-        .doc-title-main { font-size: 18px; font-weight: 300; color: #64748b; text-transform: uppercase; letter-spacing: 1px; grid-column: span 2; text-align: right; margin-bottom: 4px; }
+        .doc-meta input.doc-title-main { font-size: 18px; font-weight: 300; color: #64748b; text-transform: uppercase; letter-spacing: 1px; grid-column: span 2; text-align: right; margin-bottom: 4px; padding: 2px 4px; }
 
         .customer-info { display: flex; gap: 15px; margin-bottom: 15px; }
         .info-card { flex: 1; background: #f8fafc; padding: 10px 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
@@ -45,6 +45,9 @@
         .totals-section { width: 280px; background: #f8fafc; padding: 10px 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
         .totals-section div { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; color: #475569; align-items: center; }
         .totals-section input[type="number"] { width: 70px; text-align: right; border: 1px solid #cbd5e1; padding: 2px 4px; border-radius: 4px; background: #fff; font-family: inherit; font-size: 11px; }
+        .totals-section input.editable-total { width: 105px; text-align: right; border: 1px solid transparent; background: transparent; font-family: inherit; font-size: 11px; font-weight: 500; color: #1e293b; padding: 2px 4px; border-radius: 4px; box-sizing: border-box; }
+        .totals-section .grand-total input.editable-total { font-size: 14px; font-weight: 700; color: #0f172a; width: 105px; }
+        .totals-section input.editable-total:hover, .totals-section input.editable-total:focus { border-color: #cbd5e1; background: #fff; }
         .grand-total { font-size: 14px !important; font-weight: 700; color: #0f172a !important; border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 4px; }
         
         .ils-toggle-row { font-size: 10px !important; color: #64748b !important; justify-content: flex-end !important; gap: 5px; margin-top: 4px; margin-bottom: 0 !important; }
@@ -83,6 +86,12 @@
 <body>
 
 <div class="top-bar hide-print">
+    <label for="doc-type-selector" style="font-size: 12px; color: #475569; font-weight: 600;">Document Type:</label>
+    <select id="doc-type-selector" onchange="updateDocType()">
+        <option value="Sales Quotation" selected>Sales Quotation</option>
+        <option value="Sales Order">Sales Order</option>
+        <option value="Proforma Invoice">Proforma Invoice</option>
+    </select>
     <label for="currency-selector" style="font-size: 12px; color: #475569; font-weight: 600;">Quote Currency:</label>
     <select id="currency-selector" onchange="updateCurrency()">
         <option value="USD">USD ($)</option>
@@ -96,7 +105,7 @@
             <img src="logo.png" alt="t42 Logo">
         </div>
         <div class="doc-meta">
-            <div class="doc-title-main">Sales Quotation</div>
+            <input type="text" id="doc-title-input" class="doc-title-main" value="Sales Quotation">
             <strong>Date:</strong> <input type="date" id="quote-date">
             <strong>Quotation No:</strong> <input type="text" value="Q-202611001">
             <strong>L.T. No:</strong> <input type="text" value="513608943" readonly>
@@ -144,16 +153,16 @@
                 <span>Exchange Rate (ILS):</span>
                 <input type="number" id="ils-rate" value="3.326" step="0.001" min="0" onchange="calculateTotals()">
             </div>
-            <div><span>Subtotal:</span> <span id="hw-subtotal" style="font-weight: 500; color: #1e293b;">0.00</span></div>
+            <div><span>Subtotal:</span> <input type="text" id="hw-subtotal" class="editable-total" value="0.00"></div>
             <div><span>Discount (%):</span> <input type="number" id="discount-pct" value="0" min="0" onchange="calculateTotals()"></div>
             <div><span>Shipping Cost:</span> <input type="number" id="shipping-cost" value="0" min="0" onchange="calculateTotals()"></div>
             <div id="hw-vat-row" style="display: none;">
                 <span>VAT (18%):</span>
-                <span id="hw-vat-amount" style="font-weight: 500; color: #1e293b;">₪ 0.00</span>
+                <input type="text" id="hw-vat-amount" class="editable-total" value="₪ 0.00">
             </div>
             <div class="grand-total">
                 <span>Total Due (HW):</span>
-                <span id="hw-grand-total">$ 0.00</span>
+                <input type="text" id="hw-grand-total" class="editable-total" value="$ 0.00">
             </div>
             <div class="ils-toggle-row hide-print">
                 <input type="checkbox" id="ils-override-toggle" onchange="toggleILSMode()">
@@ -185,7 +194,7 @@
     <div class="totals-wrapper">
         <div class="totals-section" style="padding: 10px 15px;">
             <div class="grand-total" style="border-top: none; padding-top: 0; margin-top: 0;">
-                <span>Total Monthly (SaaS):</span> <span id="saas-grand-total">$ 0.00</span>
+                <span>Total Monthly (SaaS):</span> <input type="text" id="saas-grand-total" class="editable-total" value="$ 0.00">
             </div>
         </div>
     </div>
@@ -233,6 +242,10 @@
 <script>
     let currentCurrency = "$";
     document.getElementById('quote-date').valueAsDate = new Date();
+
+    function updateDocType() {
+        document.getElementById('doc-title-input').value = document.getElementById('doc-type-selector').value;
+    }
 
     function updateCurrency() {
         const sel = document.getElementById('currency-selector').value;
@@ -290,14 +303,14 @@
             const vatILS = baseILS * 0.18;
             const hwGrandILS = baseILS + vatILS;
 
-            document.getElementById('hw-subtotal').innerText = "₪ " + formatNumber(hwSubILS);
-            document.getElementById('hw-vat-amount').innerText = "₪ " + formatNumber(vatILS);
-            document.getElementById('hw-grand-total').innerText = "₪ " + formatNumber(hwGrandILS);
+            document.getElementById('hw-subtotal').value = "₪ " + formatNumber(hwSubILS);
+            document.getElementById('hw-vat-amount').value = "₪ " + formatNumber(vatILS);
+            document.getElementById('hw-grand-total').value = "₪ " + formatNumber(hwGrandILS);
         } else {
-            document.getElementById('hw-subtotal').innerText = formatNumber(hwSub);
+            document.getElementById('hw-subtotal').value = formatNumber(hwSub);
             const discountAmt = hwSub * (discPct / 100);
             const hwGrand = (hwSub - discountAmt) + shipping;
-            document.getElementById('hw-grand-total').innerText = currentCurrency + " " + formatNumber(hwGrand);
+            document.getElementById('hw-grand-total').value = currentCurrency + " " + formatNumber(hwGrand);
         }
 
         let saasSub = 0;
@@ -309,7 +322,7 @@
             saasSub += total;
         });
         
-        document.getElementById('saas-grand-total').innerText = currentCurrency + " " + formatNumber(saasSub);
+        document.getElementById('saas-grand-total').value = currentCurrency + " " + formatNumber(saasSub);
     }
 
     addHWItem();
