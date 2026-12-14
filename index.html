@@ -52,6 +52,7 @@
         
         .ils-toggle-row { font-size: 10px !important; color: #64748b !important; justify-content: flex-end !important; gap: 5px; margin-top: 4px; margin-bottom: 0 !important; }
         .ils-toggle-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+        .ils-toggle-row input[type="number"] { width: 42px; padding: 1px 3px; font-size: 10px; }
 
         /* General Notes Box */
         .notes-box { background: #f8fafc; padding: 10px 15px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
@@ -196,6 +197,19 @@
             <div class="grand-total" style="border-top: none; padding-top: 0; margin-top: 0;">
                 <span>Total Monthly (SaaS):</span> <input type="text" id="saas-grand-total" class="editable-total" value="$ 0.00">
             </div>
+            <div id="saas-prepaid-row" style="display: none;">
+                <span id="saas-prepaid-label">Prepaid SaaS (12 Months):</span>
+                <input type="text" id="saas-prepaid-total" class="editable-total" value="$ 0.00">
+            </div>
+            <div id="combined-total-row" class="grand-total" style="display: none;">
+                <span id="combined-total-label">Total Due (HW + 12M SaaS):</span>
+                <input type="text" id="combined-grand-total" class="editable-total" value="$ 0.00">
+            </div>
+            <div class="ils-toggle-row hide-print">
+                <input type="checkbox" id="prepay-saas-toggle" onchange="togglePrepaySaaS()">
+                <label for="prepay-saas-toggle" style="cursor: pointer;">Prepay SaaS with HW</label>
+                <input type="number" id="prepay-months" value="12" min="1" onchange="calculateTotals()" style="display: none;" title="Months">
+            </div>
         </div>
     </div>
 
@@ -261,6 +275,14 @@
         calculateTotals();
     }
 
+    function togglePrepaySaaS() {
+        const isPrepay = document.getElementById('prepay-saas-toggle').checked;
+        document.getElementById('prepay-months').style.display = isPrepay ? 'inline-block' : 'none';
+        document.getElementById('saas-prepaid-row').style.display = isPrepay ? 'flex' : 'none';
+        document.getElementById('combined-total-row').style.display = isPrepay ? 'flex' : 'none';
+        calculateTotals();
+    }
+
     function generateRowHTML(isSaaS) {
         return `
             <tr>
@@ -295,13 +317,16 @@
         const discPct = parseFloat(document.getElementById('discount-pct').value) || 0;
         const shipping = parseFloat(document.getElementById('shipping-cost').value) || 0;
 
+        let hwFinalAmount = 0;
+        const rate = parseFloat(document.getElementById('ils-rate').value) || 1;
+
         if (isILS) {
-            const rate = parseFloat(document.getElementById('ils-rate').value) || 1;
             const hwSubILS = hwSub * rate;
             const discountAmtILS = hwSubILS * (discPct / 100);
             const baseILS = (hwSubILS - discountAmtILS) + shipping;
             const vatILS = baseILS * 0.18;
             const hwGrandILS = baseILS + vatILS;
+            hwFinalAmount = hwGrandILS;
 
             document.getElementById('hw-subtotal').value = "₪ " + formatNumber(hwSubILS);
             document.getElementById('hw-vat-amount').value = "₪ " + formatNumber(vatILS);
@@ -310,6 +335,7 @@
             document.getElementById('hw-subtotal').value = formatNumber(hwSub);
             const discountAmt = hwSub * (discPct / 100);
             const hwGrand = (hwSub - discountAmt) + shipping;
+            hwFinalAmount = hwGrand;
             document.getElementById('hw-grand-total').value = currentCurrency + " " + formatNumber(hwGrand);
         }
 
@@ -323,6 +349,23 @@
         });
         
         document.getElementById('saas-grand-total').value = currentCurrency + " " + formatNumber(saasSub);
+
+        const isPrepay = document.getElementById('prepay-saas-toggle').checked;
+        if (isPrepay) {
+            const months = parseInt(document.getElementById('prepay-months').value) || 1;
+            const saasPrepaid = saasSub * months;
+            document.getElementById('saas-prepaid-label').innerText = isILS ? `Prepaid SaaS (${months}M, incl. VAT):` : `Prepaid SaaS (${months} Months):`;
+            document.getElementById('combined-total-label').innerText = `Total Due (HW + ${months}M SaaS):`;
+
+            if (isILS) {
+                const saasPrepaidILS = (saasPrepaid * rate) * 1.18;
+                document.getElementById('saas-prepaid-total').value = "₪ " + formatNumber(saasPrepaidILS);
+                document.getElementById('combined-grand-total').value = "₪ " + formatNumber(hwFinalAmount + saasPrepaidILS);
+            } else {
+                document.getElementById('saas-prepaid-total').value = currentCurrency + " " + formatNumber(saasPrepaid);
+                document.getElementById('combined-grand-total').value = currentCurrency + " " + formatNumber(hwFinalAmount + saasPrepaid);
+            }
+        }
     }
 
     addHWItem();
