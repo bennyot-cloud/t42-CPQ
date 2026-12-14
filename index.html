@@ -42,13 +42,13 @@
         .section-title::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; margin-left: 10px; }
 
         .totals-wrapper { display: flex; justify-content: flex-end; margin-bottom: 12px; }
-        .totals-section { width: 280px; background: #f8fafc; padding: 10px 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .totals-section { width: 320px; background: #f8fafc; padding: 10px 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
         .totals-section div { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; color: #475569; align-items: center; }
         .totals-section input[type="number"] { width: 70px; text-align: right; border: 1px solid #cbd5e1; padding: 2px 4px; border-radius: 4px; background: #fff; font-family: inherit; font-size: 11px; }
         .totals-section input.editable-total { width: 105px; text-align: right; border: 1px solid transparent; background: transparent; font-family: inherit; font-size: 11px; font-weight: 500; color: #1e293b; padding: 2px 4px; border-radius: 4px; box-sizing: border-box; }
-        .totals-section .grand-total input.editable-total { font-size: 14px; font-weight: 700; color: #0f172a; width: 105px; }
+        .totals-section .grand-total input.editable-total { font-size: 13px; font-weight: 700; color: #0f172a; width: 105px; }
         .totals-section input.editable-total:hover, .totals-section input.editable-total:focus { border-color: #cbd5e1; background: #fff; }
-        .grand-total { font-size: 14px !important; font-weight: 700; color: #0f172a !important; border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 4px; }
+        .grand-total { font-size: 13px !important; font-weight: 700; color: #0f172a !important; border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 4px; white-space: nowrap; }
         
         .ils-toggle-row { font-size: 10px !important; color: #64748b !important; justify-content: flex-end !important; gap: 5px; margin-top: 4px; margin-bottom: 0 !important; }
         .ils-toggle-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
@@ -74,16 +74,29 @@
         .footer { text-align: center; margin-top: 12px; font-size: 9px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 8px; letter-spacing: 0.5px; }
         .remove-btn { background: #ef4444 !important; color: white !important; border: none; border-radius: 3px; padding: 2px 6px; cursor: pointer; font-size: 10px; font-weight: 600; }
         
+        @page {
+            size: A4;
+            margin: 8mm 10mm;
+        }
+
         @media print {
             body { padding: 0; background: #fff; }
             .remove-btn, .hide-print, .top-bar { display: none !important; }
-            #quote-document { box-shadow: none; padding: 8px 10px; max-width: 100%; border: none; }
-            .header { padding-bottom: 8px; margin-bottom: 10px; }
-            .customer-info { margin-bottom: 10px; }
-            .totals-wrapper { margin-bottom: 8px; }
-            .notes-box { margin-bottom: 8px; padding: 5px 10px; }
-            .terms-grid { padding-top: 8px; margin-top: 8px; }
-            .footer { margin-top: 8px; padding-top: 6px; }
+            #quote-document { box-shadow: none; padding: 4px 6px; max-width: 100%; border: none; }
+            .header { padding-bottom: 6px; margin-bottom: 8px; }
+            .customer-info { margin-bottom: 8px; }
+            .info-card { padding: 7px 12px; }
+            table { margin-bottom: 6px; }
+            td { padding: 3px 6px; }
+            .section-title { margin: 8px 0 4px 0; }
+            .totals-wrapper { margin-bottom: 6px; }
+            .totals-section { padding: 7px 12px !important; }
+            .totals-section div { margin-bottom: 2px; }
+            .grand-total { padding-top: 4px; margin-top: 3px; }
+            .notes-box { margin-bottom: 6px; padding: 5px 10px; }
+            .terms-grid { padding-top: 6px; margin-top: 6px; }
+            .bank-details { line-height: 1.35; }
+            .footer { margin-top: 6px; padding-top: 5px; }
             input, textarea { border: none !important; background: transparent !important; }
             .info-card, .totals-section, .notes-box { border: 1px solid #e2e8f0; background: #f8fafc !important; -webkit-print-color-adjust: exact; }
             th { background: #0f172a !important; color: white !important; -webkit-print-color-adjust: exact; }
